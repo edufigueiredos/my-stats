@@ -81,9 +81,10 @@ Pegue o `My-Stats-<versão>.dmg` da [última release](https://github.com/edufigu
 ## De onde vem cada número
 - Lê o serviço `AppleSmartBattery` do IOKit a cada 5 s (timer com folga) e quando o sistema avisa de mudança na energia (`IOPSNotificationCreateRunLoopSource`).
 - **%/h instantâneo** = `InstantAmperage` (mA) ÷ `AppleRawMaxCapacity` (mAh, capacidade cheia real) × 100. `MaxCapacity` não serve (vem em %). As chaves "Raw" ficam em `BatteryData`; a corrente vem como UInt64 e o sinal sai do padrão de bits (`int64Value`).
+- **Watts fora da tomada**: média do último minuto da chave `PPBR` do SMC, lida a cada 2 s. O sistema só renova `InstantAmperage` a cada 60 s; por isso, fora da tomada, a corrente (e o %/h instantâneo) também sai dessa média. O item dos Sensores usa o mesmo valor. Sem a chave, vale `InstantAmperage` × `Voltage`. Na tomada, os Sensores mostram o consumo do Mac inteiro (`PSTR`). Conferir: `ConsumoBateria --potencia 60`.
 - **%/h na barra** = média ponderada pelo tempo na janela escolhida (padrão 15 min). Ela recomeça ao ligar ou desligar a tomada, para não misturar carga com descarga.
 - Temperatura: `Temperature` (centésimos de °C). Ciclos: `CycleCount`. Capacidade de fábrica: `DesignCapacity`.
-- Entrada do sistema em W: `PowerTelemetryData/SystemPowerIn`. O que vai para a bateria é V × I; o resto da entrada é do Mac.
+- Entrada do sistema em W: `PowerTelemetryData/SystemPowerIn`. O que vai para a bateria é V × I; o resto da entrada é do Mac. Na barra, a peça Watts é sempre da bateria (carregando, só o que entra nela); o total e a divisão ficam no painel.
 - Carregador (potência e nome): `IOPSCopyExternalPowerAdapterDetails`.
 - Modo Pouca Energia: `ProcessInfo.isLowPowerModeEnabled`.
 - Carga otimizada é uma heurística: na tomada, sem carregar e sem estar cheia, ou `NotChargingReason` diferente de 0.

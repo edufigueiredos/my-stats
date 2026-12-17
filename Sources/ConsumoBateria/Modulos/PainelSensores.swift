@@ -88,7 +88,11 @@ struct PainelSensores: View {
 
     private var cartaoPotencia: some View {
         let sistema = sensores?.sistemaW
-        let cpu = leituras.energia?.cpuW, gpu = leituras.energia?.gpuW, tela = sensores?.telaW
+        // Na bateria o total é a média de 1 min, então as partes também.
+        let daBateria = sensores?.daBateria == true
+        let cpu = daBateria ? sensores?.cpuMediaW : leituras.energia?.cpuW
+        let gpu = daBateria ? sensores?.gpuMediaW : leituras.energia?.gpuW
+        let tela = sensores?.telaW
         let conhecidas = (cpu ?? 0) + (gpu ?? 0) + (tela ?? 0)
         let resto = sistema.map { max($0 - conhecidas, 0) }
         let corCPU = estilo.destaque, corGPU = Color(hex: "#F7E3B5"), corTela = Color(hex: "#9B7A3C"), corResto = Color.white.opacity(0.32)
@@ -109,7 +113,7 @@ struct PainelSensores: View {
                     VStack(alignment: .leading, spacing: 4) {
                         RotuloSecao("O Mac está puxando")
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            Text(sistema.map { Formato.numero($0, casas: 0) } ?? Formato.semDado)
+                            Text(sistema.map { Formato.numero($0, casas: sensores?.casasSistema ?? 0) } ?? Formato.semDado)
                                 .font(.system(size: 46, weight: .bold)).tracking(-1.4).foregroundStyle(estilo.destaqueTopo)
                             if sistema != nil {
                                 Text("W").font(.system(size: 20, weight: .semibold)).foregroundStyle(Color.primary.opacity(0.75))
@@ -119,7 +123,7 @@ struct PainelSensores: View {
                     }
                     Spacer(minLength: 8)
                     if sistema != nil {
-                        Text(sensores?.carregadorW.map { "da tomada · carregador de \(Formato.numero($0, casas: 0)) W" } ?? "da bateria")
+                        Text(sensores?.carregadorW.map { "da tomada · carregador de \(Formato.numero($0, casas: 0)) W" } ?? (daBateria ? "da bateria · média de 1 min" : "da bateria"))
                             .font(.system(size: 13))
                             .foregroundStyle(Color.primary.opacity(0.7))
                             .lineLimit(2)

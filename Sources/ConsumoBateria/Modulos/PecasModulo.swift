@@ -648,7 +648,7 @@ enum TextoPecaModulo {
             switch m {
             case .cpu: base = watts(l.energia?.cpuW, casas ?? 0)
             case .gpu: base = watts(l.energia?.gpuW, casas ?? 0)
-            default: base = watts(l.sensores?.sistemaW, casas ?? 0)
+            default: base = watts(l.sensores?.sistemaW, casas ?? l.sensores?.casasSistema ?? 0)
             }
         case .cargaMedia:
             if let v = l.cpu?.cargaMedia.first { base = Formato.numero(v, casas: casas ?? 1) } else { base = Formato.semDado }

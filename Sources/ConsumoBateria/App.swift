@@ -61,6 +61,22 @@ enum Entrada {
             print(String(format: "1ª leitura %.0f ms, 2ª %.0f ms", tempos[0], tempos[1]))
             return
         }
+        if let i = args.firstIndex(of: "--potencia") {
+            // Diagnóstico: compara por N segundos (padrão 60) a média do app com o sensor e o AppleSmartBattery.
+            let total = i + 1 < args.count ? Double(args[i + 1]) ?? 60 : 60
+            let medidor = MedidorPotenciaBateria()
+            medidor.definirAtivo(true)
+            let inicio = Date()
+            print("segundo;sensor_W;media_1min_W;smartbattery_W;carga_mAh")
+            repeat {
+                RunLoop.main.run(until: Date().addingTimeInterval(5))
+                let l = LeitorBateria.ler()
+                func n(_ v: Double?) -> String { v.map { String(format: "%.1f", $0) } ?? "-" }
+                print("\(Int(Date().timeIntervalSince(inicio)));\(n(medidor.instantanea));\(n(medidor.watts));\(n(l.map { abs($0.watts) }));\(l?.cargaMah ?? 0)")
+                fflush(stdout)
+            } while Date().timeIntervalSince(inicio) < total
+            return
+        }
         guard Entrada.unicaCopia() else { return }
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
@@ -168,7 +184,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         observar()
 
         // Os módulos nascem depois da bateria, para o item dela ficar na ponta direita.
-        let modulos = MonitorModulos(ajustes: ajustesModulos) { (monitor.detalhes.entradaSistemaW, monitor.detalhes.adaptadorW) }
+        let modulos = MonitorModulos(ajustes: ajustesModulos) {
+            let bateria = monitor.atual.flatMap { $0.naTomada ? nil : abs($0.watts) }
+            return (monitor.detalhes.entradaSistemaW, monitor.detalhes.adaptadorW, bateria)
+        }
         monitorModulos = modulos
         barraModulos = ControladorModulos(
             monitor: modulos, ajustes: ajustesModulos,

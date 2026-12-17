@@ -53,7 +53,8 @@ final class LeitorSensores: @unchecked Sendable {
         }
     }
 
-    func ler(entradaSistemaW: Double?, carregadorW: Double?) -> LeituraSensores? {
+    /// `bateriaW`: o que sai da bateria fora da tomada, o mesmo valor do item da Bateria; nil na tomada.
+    func ler(entradaSistemaW: Double?, carregadorW: Double?, bateriaW: Double? = nil) -> LeituraSensores? {
         var r = LeituraSensores()
         var temps: [(String, Double)] = []
         if let copiarEvento, let valorFloat {
@@ -84,7 +85,11 @@ final class LeitorSensores: @unchecked Sendable {
         r.todas = porNome.sorted { $0.key < $1.key }.map { Temperatura(id: $0.key, nome: $0.key, valorC: $0.value) }
 
         r.ventoinhas = lerVentoinhas()
-        if let w = smc.ler("PSTR"), w > 0, w < 1000 { r.sistemaW = w } else { r.sistemaW = entradaSistemaW }
+        // Fora da tomada, tudo o que o Mac gasta sai da bateria: vale o número dela, para os dois itens não divergirem.
+        if let bateriaW {
+            r.sistemaW = bateriaW
+            r.daBateria = true
+        } else if let w = smc.ler("PSTR"), w > 0, w < 1000 { r.sistemaW = w } else { r.sistemaW = entradaSistemaW }
         // Sem chave da tela: PDTR, que parecia ser a tela, é a potência que entra pelo carregador (anda junto com PSTR,
         // 24 a 26 W com o Mac parado e a tampa fechada). Sem uma chave confiável, a tela fica no "resto do Mac".
         r.carregadorW = carregadorW
@@ -127,7 +132,7 @@ final class LeitorSensores: @unchecked Sendable {
 }
 
 /// Conexão com o AppleSMC. Fecha no deinit; não guarda estado mutável além do handle.
-private final class ConexaoSMC: @unchecked Sendable {
+final class ConexaoSMC: @unchecked Sendable {
     private var conexao: io_connect_t = 0
 
     init() {

@@ -81,7 +81,7 @@ struct PainelGeral: View {
         }
         let interno = disco?.volumes.first(where: \.interno) ?? disco?.volumes.first
         let latencia = rede?.latenciaMs.map { Formato.ms($0) } ?? s
-        let sistemaW = sens?.sistemaW.map { Formato.numero($0, casas: 0) }
+        let sistemaW = sens?.sistemaW.map { Formato.numero($0, casas: sens?.casasSistema ?? 0) }
 
         return [
             Bloco(modulo: .cpu, valor: cpu.map { Formato.percentual($0.uso) } ?? s, quente: (cpu?.uso ?? 0) >= 60,

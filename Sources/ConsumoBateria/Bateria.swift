@@ -11,7 +11,8 @@ struct LeituraBateria: Sendable {
     var cargaMah: Int
     /// Capacidade cheia real, em mAh (AppleRawMaxCapacity; nunca MaxCapacity, que vem em %).
     var capacidadeMah: Int
-    /// Corrente instantânea em mA: negativa descarregando, positiva carregando.
+    /// Corrente em mA: negativa descarregando, positiva carregando. O sistema a renova a cada 60 s; fora da tomada o
+    /// Monitor a troca pela média do último minuto do sensor (`definirSaida`).
     var correnteMa: Int
     /// Corrente média do próprio controlador (Amperage), em mA.
     var correnteMediaMa: Int
@@ -29,6 +30,12 @@ struct LeituraBateria: Sendable {
     }
 
     var watts: Double { Double(tensaoMv) * Double(correnteMa) / 1_000_000 }
+
+    /// Troca a corrente pela que corresponde a esta potência saindo da bateria.
+    mutating func definirSaida(watts w: Double) {
+        guard tensaoMv > 0 else { return }
+        correnteMa = -Int((w * 1_000_000 / Double(tensaoMv)).rounded())
+    }
 }
 
 enum LeitorBateria {

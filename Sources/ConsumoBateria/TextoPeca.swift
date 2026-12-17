@@ -34,23 +34,11 @@ enum TextoPeca {
         semUnidade(item) ? "\(s.leitura.percentual)" : Formato.percentual(s.leitura.percentual)
     }
 
-    /// Potência em módulo: "10,7 W". Carregando mostra o que entra no sistema (0 casas); parado e
-    /// cheia, 0 casas; descarregando, 1 casa. `casas` da peça troca as casas; sem unidade, "10,7".
+    /// Potência da bateria, em módulo: "10,7 W". Carregando é só o que entra nela; o total do carregador e a parte do
+    /// Mac ficam no painel. Na tomada, 0 casas; descarregando, 1. `casas` da peça troca as casas; sem unidade, "10,7".
     static func watts(_ s: Situacao, item: ItemPeca?) -> String {
-        let valor: Double?
-        let casasPadrao: Int
-        switch s.estado {
-        case .carregando:
-            valor = s.detalhes.entradaSistemaW ?? s.leitura.watts
-            casasPadrao = 0
-        case .parado, .cheia:
-            valor = s.leitura.watts
-            casasPadrao = 0
-        default:
-            valor = s.leitura.watts
-            casasPadrao = 1
-        }
-        let texto = Formato.watts(valor, casas: item?.casas ?? casasPadrao)
+        let casasPadrao = [.carregando, .parado, .cheia].contains(s.estado) ? 0 : 1
+        let texto = Formato.watts(s.leitura.watts, casas: item?.casas ?? casasPadrao)
         return semUnidade(item) ? String(texto.dropLast(2)) : texto
     }
 

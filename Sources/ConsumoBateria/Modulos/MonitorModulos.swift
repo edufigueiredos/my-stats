@@ -25,7 +25,9 @@ final class MonitorModulos {
 
     @ObservationIgnored private let ajustes: AjustesModulos
     @ObservationIgnored private let vivo: Bool
-    @ObservationIgnored private let energiaBateria: @MainActor () -> (entradaW: Double?, carregadorW: Double?)
+    @ObservationIgnored private let energiaBateria: @MainActor () -> (entradaW: Double?, carregadorW: Double?, bateriaW: Double?)
+    @ObservationIgnored private var mediaCPU = MediaMovel(janela: MedidorPotenciaBateria.janela)
+    @ObservationIgnored private var mediaGPU = MediaMovel(janela: MedidorPotenciaBateria.janela)
     @ObservationIgnored private let avisos = AvisosModulos()
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var intervaloDoTimer: TimeInterval = 0
@@ -49,7 +51,7 @@ final class MonitorModulos {
     }()
 
     init(ajustes: AjustesModulos = .compartilhado, vivo: Bool = true,
-         energiaBateria: @escaping @MainActor () -> (entradaW: Double?, carregadorW: Double?)) {
+         energiaBateria: @escaping @MainActor () -> (entradaW: Double?, carregadorW: Double?, bateriaW: Double?)) {
         self.ajustes = ajustes
         self.vivo = vivo
         self.energiaBateria = energiaBateria
@@ -156,10 +158,16 @@ final class MonitorModulos {
             || geralAberto || painelUsaSensores
         if precisaSensores {
             let bat = energiaBateria()
-            l.sensores = leitorSensores.ler(entradaSistemaW: bat.entradaW, carregadorW: bat.carregadorW)
+            l.sensores = leitorSensores.ler(entradaSistemaW: bat.entradaW, carregadorW: bat.carregadorW, bateriaW: bat.bateriaW)
         }
         // IOReport também dá o uso da GPU: o "Device Utilization %" do registro é instantâneo e quase sempre 0.
         if precisaSensores || ativos.contains(.gpu) { l.energia = leitorEnergia.ler() }
+        if let w = l.energia?.cpuW { mediaCPU.somar(w, em: agora) }
+        if let w = l.energia?.gpuW { mediaGPU.somar(w, em: agora) }
+        if l.sensores?.daBateria == true {
+            l.sensores?.cpuMediaW = mediaCPU.valor(em: agora)
+            l.sensores?.gpuMediaW = mediaGPU.valor(em: agora)
+        }
         if let a = l.energia?.gpuAtivo, l.gpu != nil { l.gpu?.uso = a }
 
         // "Quem mais usa": só enquanto o painel está aberto.

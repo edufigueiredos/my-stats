@@ -280,6 +280,12 @@ struct LeituraSensores: Sendable, Equatable {
     var todas: [Temperatura] = []
     var ventoinhas: [Ventoinha] = []
     var sistemaW: Double? = nil
+    /// Fora da tomada: `sistemaW` é a potência da bateria (média de 1 min), e CPU e GPU têm a média do mesmo minuto.
+    var daBateria = false
+    var cpuMediaW: Double? = nil
+    var gpuMediaW: Double? = nil
+    /// Com a bateria, 1 casa, como no item dela.
+    var casasSistema: Int { daBateria ? 1 : 0 }
     var telaW: Double? = nil
     var carregadorW: Double? = nil
 }

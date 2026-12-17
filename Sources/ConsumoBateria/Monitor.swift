@@ -33,6 +33,7 @@ final class Monitor {
     var abrirAoIniciar: Bool = SMAppService.mainApp.status == .enabled
 
     @ObservationIgnored let historico: Historico
+    @ObservationIgnored private let medidorPotencia = MedidorPotenciaBateria()
     @ObservationIgnored private let medidorApps = MedidorApps()
     @ObservationIgnored private let avisos = Avisos()
     @ObservationIgnored private var timer: Timer?
@@ -64,7 +65,10 @@ final class Monitor {
     }
 
     func atualizar() {
-        guard let leitura = LeitorBateria.ler() else { return }
+        guard var leitura = LeitorBateria.ler() else { return }
+        // Fora da tomada, a corrente vem do sensor (média de 1 min): watts, "Agora" e corrente seguem o mesmo número.
+        medidorPotencia.definirAtivo(!leitura.naTomada)
+        if !leitura.naTomada, let w = medidorPotencia.watts { leitura.definirSaida(watts: w) }
         let ajustes = Ajustes.compartilhado
         let estadoAnterior = atual?.naTomada ?? amostras.last?.naTomada
         if estadoAnterior != leitura.naTomada {
