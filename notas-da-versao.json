@@ -31,5 +31,10 @@
   "0.3.1": [
     "Atualização automática sem a janela \"Instalar este app?\" seguida de \"Não foi possível instalar\": o app passa a baixar a versão nova em .zip em vez de abrir o DMG.",
     "As janelas de atualização agora aparecem em português."
+  ],
+  "0.3.2": [
+    "Fora da tomada, a Bateria e os Sensores mostram o mesmo consumo em watts: a média do último minuto, atualizada a cada poucos segundos. Antes, o número da bateria era de um instante só e podia ficar até um minuto parado.",
+    "O ritmo \"Agora\" (%/h) e a corrente seguem essa mesma média.",
+    "Carregando, os watts na barra mostram só o que entra na bateria. O total do carregador e a parte do Mac continuam no painel."
   ]
 }
